@@ -73,3 +73,26 @@ a {
     padding-bottom: 75px;
   }
 }
+
+.input-style {
+  width: 100%;
+  min-height: 48px;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  background: #f8fafc;
+  padding: 0 14px;
+  color: #1e293b;
+  font-size: 13px;
+  outline: none;
+  transition: all 0.2s ease;
+}
+
+.input-style:focus {
+  border-color: #818cf8;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(99, 91, 255, 0.08);
+}
+
+.input-style::placeholder {
+  color: #94a3b8;
+}

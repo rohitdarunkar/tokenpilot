@@ -25,7 +25,7 @@ export default function Hero() {
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <Link
-            href="#analyzer"
+            href="/analyzer"
             className="flex items-center gap-3 rounded-full bg-[#635bff] px-7 py-4 text-sm font-semibold text-white shadow-xl shadow-indigo-200 transition hover:-translate-y-1 hover:bg-[#5148e5]"
           >
             Analyze your AI costs

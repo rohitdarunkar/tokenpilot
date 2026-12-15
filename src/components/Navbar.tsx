@@ -30,7 +30,7 @@ export default function Navbar() {
         </div>
 
         <Link
-          href="#analyzer"
+          href="/analyzer"
           className="flex items-center gap-2 rounded-full bg-[#635bff] px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-indigo-200 transition hover:-translate-y-0.5 hover:bg-[#5148e5]"
         >
           Analyze costs
