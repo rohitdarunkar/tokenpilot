@@ -1,0 +1,28 @@
+# Tests
+
+Run everything: `npm test` (Vitest). CI also runs `npm run lint` and `npm run typecheck`.
+Total: **21 automated tests** in 3 files.
+
+## `tests/engine.test.ts`: cost engine (11 tests)
+| Test | What it proves |
+|---|---|
+| computes current monthly cost from published per-token prices | Baseline arithmetic: 40k requests × (2,000 in × $8 + 500 out × $40) per 1M = $1,440 |
+| downgrades only to models that meet the quality requirement | "Must stay frontier" never lands on a mid or small model |
+| never recommends a small model for agentic work unless the user accepts "cheapest" | Quality gate for the hardest task type |
+| batch savings are zero at 0% and positive when traffic can wait | Batch lever responds to the batch share |
+| prices caching on the RECOMMENDED model, not the one being replaced | No caching savings credited on a model you are leaving |
+| does not double-count: lever savings sum exactly to total savings | The five lever savings add up to total savings |
+| combined savings are less than the sum of each lever applied alone | Levers interact; stacking them is not additive |
+| every stage is non-increasing in spend | No lever ever increases cost |
+| applies the committed discount as exactly 20% of remaining spend | Meterline discount is applied last, on what is left |
+| reports an already-efficient setup honestly instead of inventing savings | Verdict is "efficient" for a tiny, already-cheap workload |
+| flags high savings above $1,000/month | Triggers the Meterline call-to-action verdict |
+
+## `tests/intake.test.ts`: LLM output validation (4 tests)
+Accepts valid JSON (including inside markdown fences); rejects non-JSON text; rejects hallucinated model ids and out-of-range shares; rejects empty output and empty line arrays. Each failure type maps to the manual-form fallback.
+
+## `tests/tiers-and-adapter.test.ts`: form adapter, catalog and tiers (6 tests)
+Form strings and 0-100 percentages map to engine values; unknown models, bad percentages and unknown task types throw readable errors; form-to-report works end to end; every provider has a flagship and a smallest model; per-model tier overrides beat class defaults; tiny models are blocked from chat but allowed for cheap classification.
+
+## Run one file
+`npx vitest run tests/engine.test.ts`
