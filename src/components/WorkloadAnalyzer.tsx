@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Plus,
   Trash2,
@@ -10,6 +11,7 @@ import {
   Layers3,
   CheckCircle2,
 } from "lucide-react";
+import { MODELS, PROVIDER_LABELS, PROVIDER_ORDER } from "@/lib/data/models";
 
 type Workload = {
   id: string;
@@ -24,14 +26,7 @@ type Workload = {
   batchEligible: number;
 };
 
-const providers = [
-  "OpenAI",
-  "Anthropic",
-  "Google Gemini",
-  "Mistral",
-  "DeepSeek",
-  "Groq (Llama)",
-];
+const providers = PROVIDER_ORDER.map((p) => PROVIDER_LABELS[p]);
 
 const taskTypes = [
   "Chat",
@@ -66,6 +61,7 @@ function createWorkload(): Workload {
 }
 
 export default function WorkloadAnalyzer() {
+  const router = useRouter();
   const [workloads, setWorkloads] = useState<Workload[]>([
     {
       id: "initial-workload",
@@ -84,6 +80,9 @@ export default function WorkloadAnalyzer() {
   const [description, setDescription] = useState("");
   const [saved, setSaved] = useState(false);
 
+  // Restoring saved form state after hydration is a legitimate effect-time setState;
+  // reading localStorage during render would cause a server/client hydration mismatch.
+  /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
 
@@ -92,7 +91,11 @@ export default function WorkloadAnalyzer() {
         const parsed = JSON.parse(stored);
 
         if (Array.isArray(parsed.workloads)) {
-          setWorkloads(parsed.workloads);
+          setWorkloads(
+            parsed.workloads.map((w: Workload) =>
+              MODELS.some((m) => m.id === w.model) ? w : { ...w, model: "" }
+            )
+          );
         }
 
         if (typeof parsed.description === "string") {
@@ -103,6 +106,7 @@ export default function WorkloadAnalyzer() {
       }
     }
   }, []);
+  /* eslint-enable react-hooks/set-state-in-effect */
 
   useEffect(() => {
     const data = {
@@ -110,12 +114,17 @@ export default function WorkloadAnalyzer() {
       description,
     };
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
-    setSaved(true);
+    // Debounced save: avoids writing on every keystroke and keeps setState out of the effect body.
+    const save = setTimeout(() => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      setSaved(true);
+    }, 300);
+    const hide = setTimeout(() => setSaved(false), 2100);
 
-    const timeout = setTimeout(() => setSaved(false), 1800);
-
-    return () => clearTimeout(timeout);
+    return () => {
+      clearTimeout(save);
+      clearTimeout(hide);
+    };
   }, [workloads, description]);
 
   function updateWorkload(
@@ -176,7 +185,7 @@ export default function WorkloadAnalyzer() {
       })
     );
 
-    window.location.href = "/results";
+    router.push("/results");
   }
 
   return (
@@ -194,7 +203,7 @@ export default function WorkloadAnalyzer() {
             </h1>
 
             <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-500 md:text-base">
-              Tell us how your applications use language models. We'll help
+              Tell us how your applications use language models. We&apos;ll help
               identify opportunities to optimize your AI infrastructure costs.
             </p>
           </div>
@@ -258,15 +267,24 @@ export default function WorkloadAnalyzer() {
                 </Field>
 
                 <Field label="Model name">
-                  <input
-                    value={workload.model}
-                    onChange={(e) =>
-                      updateWorkload(workload.id, "model", e.target.value)
-                    }
-                    placeholder="Enter model ID, e.g. gpt-4.1-mini"
-                    className="input-style"
-                  />
-                </Field>
+                <select
+    value={workload.model}
+    onChange={(e) =>
+      updateWorkload(workload.id, "model", e.target.value)
+    }
+    className="input-style"
+  >
+    <option value="">Select a model</option>
+
+    {MODELS
+      .filter((model) => PROVIDER_LABELS[model.provider] === workload.provider)
+      .map((model) => (
+        <option key={model.id} value={model.id}>
+          {model.name}
+        </option>
+      ))}
+  </select>
+</Field>
 
                 <Field label="Requests per month">
                   <input

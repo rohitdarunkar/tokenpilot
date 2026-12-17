@@ -62,7 +62,7 @@ export default function Features() {
 
           <p className="mt-5 leading-7 text-slate-500">
             A complete toolkit to understand, analyze, and optimize your
-            organization's AI infrastructure expenditure.
+            organization&apos;s AI infrastructure expenditure.
           </p>
         </div>
 

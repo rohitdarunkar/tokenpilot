@@ -12,7 +12,7 @@ export default function Hero() {
         </div>
 
         <h1 className="mx-auto max-w-4xl text-5xl font-bold leading-[1.12] tracking-tight text-slate-950 md:text-7xl">
-          Your AI shouldn't cost
+          Your AI shouldn&apos;t cost
           <br />
           <span className="gradient-text">more than it needs to.</span>
         </h1>
