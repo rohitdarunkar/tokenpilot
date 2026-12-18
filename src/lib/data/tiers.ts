@@ -31,13 +31,18 @@ export const MODEL_OVERRIDES: Record<string, Override> = {
   "deepseek/deepseek-v4-pro": {
     chat: 2, summarisation: 2, rag_qa: 2, classification_extraction: 2, code_generation: 2, agentic: 3,
   },
-  // No benchmark evidence found for Mistral Large 4; placed one tier below class default (judgment).
+  // No benchmark found for Mistral Large 4; unproven models are not treated as "strong" for
+  // quality-sensitive tasks until evidence exists (judgment, see MODEL_TIERS.md).
   "mistral/mistral-large-4": {
-    chat: 2, summarisation: 2, rag_qa: 2, classification_extraction: 2, code_generation: 2, agentic: 3,
+    chat: 3, summarisation: 3, rag_qa: 3, classification_extraction: 2, code_generation: 3, agentic: 4,
   },
-  // Open-weight variant is not directly benchmarked; conservative tier 2 (judgment).
+  // The open-weight release is not directly benchmarked; same conservative treatment (judgment).
   "together/muse-spark-open-816b": {
-    chat: 2, summarisation: 2, rag_qa: 2, classification_extraction: 2, code_generation: 2, agentic: 3,
+    chat: 3, summarisation: 3, rag_qa: 3, classification_extraction: 2, code_generation: 3, agentic: 4,
+  },
+  // No benchmark found for Mistral Small 4; without evidence it is not treated as "strong" (judgment).
+  "mistral/mistral-small-4": {
+    chat: 3, summarisation: 3, rag_qa: 3, classification_extraction: 2, code_generation: 3, agentic: 4,
   },
   // Llama 3.3 is a 2024 model; Scale's SWE-bench Pro lists old Llama/Codestral entries in single digits.
   "together/llama-3.3-70b-turbo": {

@@ -1,4 +1,4 @@
-import { MODELS, getModel } from "../data/models";
+import { MODELS, PROVIDER_LABELS, getModel } from "../data/models";
 import { meetsRequirement, qualityTier } from "../data/tiers";
 import {
   CACHE_HIT_RATE,
@@ -93,7 +93,7 @@ function eligibleByCost(line: WorkloadLine): { model: ModelPricing; monthly: num
 function tradeoff(current: ModelPricing, option: ModelPricing, line: WorkloadLine): string {
   const delta = qualityTier(option, line.task) - qualityTier(current, line.task);
   const move =
-    option.provider === current.provider ? "same provider" : `requires moving to ${option.provider}`;
+    option.provider === current.provider ? "same provider" : `requires moving to ${PROVIDER_LABELS[option.provider]}`;
   if (option.id === current.id) return "Your current model";
   if (delta <= 0) return `Same or higher quality tier; ${move}`;
   return `${delta} tier${delta > 1 ? "s" : ""} below your current model; test on your own data first; ${move}`;

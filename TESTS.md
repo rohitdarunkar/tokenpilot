@@ -1,7 +1,7 @@
 # Tests
 
 Run everything: `npm test` (Vitest). CI also runs `npm run lint` and `npm run typecheck`.
-Total: **21 automated tests** in 3 files.
+Total: **26 automated tests** in 4 files.
 
 ## `tests/engine.test.ts`: cost engine (11 tests)
 | Test | What it proves |
@@ -23,6 +23,9 @@ Accepts valid JSON (including inside markdown fences); rejects non-JSON text; re
 
 ## `tests/tiers-and-adapter.test.ts`: form adapter, catalog and tiers (6 tests)
 Form strings and 0-100 percentages map to engine values; unknown models, bad percentages and unknown task types throw readable errors; form-to-report works end to end; every provider has a flagship and a smallest model; per-model tier overrides beat class defaults; tiny models are blocked from chat but allowed for cheap classification.
+
+## `tests/report-format.test.ts`: results page logic (5 tests)
+Dollar formatting (no negative zero); chart levers appear in the engine's order and sum to total savings; an efficient workload gets the honest "we will not invent more" copy; high-savings reports mention Meterline; savings above 70% of spend trigger the "test before switching" warning.
 
 ## Run one file
 `npx vitest run tests/engine.test.ts`

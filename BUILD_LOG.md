@@ -16,6 +16,13 @@
 **Stuck on:** TODO
 **Tomorrow:** Results page: headline numbers, per-line breakdown, top-3 comparison, lever chart; `/results` currently does not exist.
 
+## Day 3 — TODO (YYYY-MM-DD)
+**Hours worked:** TODO
+**Shipped today:** Built the `/results` page: three headline numbers, a verdict card (high savings, committed-only, moderate, or an honest "already efficient"), a lever chart with a screen-reader table, per-workload cards with the top-3 model comparison, and an assumptions panel. Added a warning when savings exceed 70% of spend. Fixed a CSS bug: the global `* { margin: 0; padding: 0 }` reset was unlayered, so it overrode every Tailwind padding and margin utility; moved it into `@layer base`. Removed stale files (`costEngine.test.ts`, `pricing/`) that broke the type-check. Made unbenchmarked models (Mistral Large 4, Mistral Small 4, Muse Spark Open) tier 3 for quality-sensitive tasks, so recommendations rest on evidence.
+**Learned:** TODO (for example: unlayered CSS beats Tailwind v4 layered utilities)
+**Stuck on:** TODO
+**Tomorrow:** Plain-English intake: prompt, API route with rate limit and spend cap, review-and-edit step, manual fallback.
+
 ## Assumptions made (brief: "write it here and move on")
 - Pricing date is 2026-12-15 and must be re-checked on submission day; Gemini 3.8 Flash doubles on 2027-01-01.
 - Open-weight models are priced on Together AI instead of Groq, because Groq's Llama pricing was unclear.

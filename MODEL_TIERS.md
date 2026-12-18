@@ -21,8 +21,9 @@ Tiers come from two layers: a class default (flagship / mid / small) per task ty
 | Model | Override | Why |
 |---|---|---|
 | DeepSeek V4 Pro | Tier 2 on every task (agentic 3) | Priced like a mid model, but Arena Text puts it roughly 50-70 Elo under #1. It scores very high on SWE-bench Verified (96.4% on a third-party board), but Verified is contaminated, so it stays tier 2 for code. |
-| Mistral Large 4 | Tier 2 (agentic 3) | **Judgment.** No benchmark found. Placed one tier below the class default. |
-| Muse Spark Open 816B (Together) | Tier 2 (agentic 3) | **Judgment.** The open-weight release is not directly benchmarked. |
+| Mistral Large 4 | Chat, summarisation, RAG, code 3; classification 2; agentic 4 | **Judgment.** No benchmark found, so it is not treated as "strong" for quality-sensitive work until evidence exists. |
+| Muse Spark Open 816B (Together) | Chat, summarisation, RAG, code 3; classification 2; agentic 4 | **Judgment.** The open-weight release is not directly benchmarked, so the same conservative treatment applies. |
+| Mistral Small 4 | Chat, summarisation, RAG 3; code 3; agentic 4 | **Judgment.** No benchmark found, so it is not treated as "strong" until evidence exists. This keeps a "good enough" chat downgrade from landing on an unproven model. |
 | Llama 3.3 70B Turbo | Chat/summarisation/RAG 3, code and agentic 4 | A 2024 model. Scale's SWE-bench Pro board lists older Llama entries in single digits. |
 | Ministral 3 3B, Llama 3 8B Lite | Chat, summarisation, RAG, code, agentic 4; classification 3 | 8B-class models sit 150+ Elo below the frontier in Arena Text. Fine for cheap classification, not for chat. |
 | Claude Sonnet 5.5 | Agentic 2 | Anthropic's guide lists agentic tool use for Sonnet. |
