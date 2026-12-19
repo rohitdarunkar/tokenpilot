@@ -191,7 +191,7 @@ function LineCard({ line, index }: { line: LineResult; index: number }) {
     <article className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm md:p-8">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h3 className="text-lg font-bold text-slate-950">Workload {String(index + 1).padStart(2, "0")}</h3>
+          <h3 className="text-lg font-bold text-slate-950">Workload {String(index + 1).padStart(2, "0")}{line.label ? ` · ${line.label}` : ""}</h3>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-700">
             <span>{current.name} <span className="text-slate-500">({formatUSD(line.currentMonthly)}/mo)</span></span>
             <ArrowRight size={14} aria-hidden />

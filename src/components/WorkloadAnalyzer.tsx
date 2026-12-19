@@ -7,24 +7,14 @@ import {
   Trash2,
   Cpu,
   ArrowRight,
-  Sparkles,
   Layers3,
   CheckCircle2,
+  Undo2,
 } from "lucide-react";
+import IntakePanel from "@/components/IntakePanel";
 import { MODELS, PROVIDER_LABELS, PROVIDER_ORDER } from "@/lib/data/models";
+import type { FormWorkload as Workload } from "@/lib/intake/toForm";
 
-type Workload = {
-  id: string;
-  provider: string;
-  model: string;
-  requests: number;
-  inputTokens: number;
-  outputTokens: number;
-  taskType: string;
-  quality: string;
-  repeatedPrefix: number;
-  batchEligible: number;
-};
 
 const providers = PROVIDER_ORDER.map((p) => PROVIDER_LABELS[p]);
 
@@ -79,6 +69,7 @@ export default function WorkloadAnalyzer() {
 
   const [description, setDescription] = useState("");
   const [saved, setSaved] = useState(false);
+  const [banner, setBanner] = useState<{ count: number; previous: Workload[] } | null>(null);
 
   // Restoring saved form state after hydration is a legitimate effect-time setState;
   // reading localStorage during render would cause a server/client hydration mismatch.
@@ -133,12 +124,25 @@ export default function WorkloadAnalyzer() {
     value: string | number
   ) {
     setWorkloads((current) =>
-      current.map((workload) =>
-        workload.id === id
-          ? { ...workload, [field]: value }
-          : workload
-      )
+      current.map((workload) => {
+        if (workload.id !== id) return workload;
+        const inferred = workload.inferred?.filter((f) => f !== field);
+        // Changing provider invalidates the chosen model, which belongs to the old provider.
+        return field === "provider"
+          ? { ...workload, provider: String(value), model: "", inferred }
+          : { ...workload, [field]: value, inferred };
+      })
     );
+  }
+
+  function applyIntake(extracted: Workload[]) {
+    setBanner({ count: extracted.length, previous: workloads });
+    setWorkloads(extracted);
+  }
+
+  function undoIntake() {
+    if (banner) setWorkloads(banner.previous);
+    setBanner(null);
   }
 
   function addWorkload() {
@@ -214,6 +218,18 @@ export default function WorkloadAnalyzer() {
           </div>
         </div>
 
+        {banner && (
+          <div role="status" className="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
+            <p>
+              <strong>AI filled in {banner.count} workload{banner.count > 1 ? "s" : ""}.</strong> Fields marked
+              &ldquo;AI estimate&rdquo; were inferred, not stated by you. Check and edit them before continuing; nothing is calculated until you do.
+            </p>
+            <button type="button" onClick={undoIntake} className="flex items-center gap-1.5 rounded-lg px-3 py-2 font-semibold text-amber-900 underline-offset-2 hover:underline">
+              <Undo2 size={14} aria-hidden /> Undo
+            </button>
+          </div>
+        )}
+
         <div className="mt-12 space-y-6">
           {workloads.map((workload, index) => (
             <section
@@ -228,7 +244,7 @@ export default function WorkloadAnalyzer() {
 
                   <div>
                     <h2 className="font-bold text-slate-900">
-                      Workload {String(index + 1).padStart(2, "0")}
+                      Workload {String(index + 1).padStart(2, "0")}{workload.label ? ` · ${workload.label}` : ""}
                     </h2>
 
                     <p className="mt-1 text-xs text-slate-400">
@@ -250,7 +266,7 @@ export default function WorkloadAnalyzer() {
               </div>
 
               <div className="grid gap-6 md:grid-cols-2">
-                <Field label="AI Provider">
+                <Field label="AI Provider" inferred={workload.inferred?.includes("provider")}>
                   <select
                     value={workload.provider}
                     onChange={(e) =>
@@ -266,7 +282,7 @@ export default function WorkloadAnalyzer() {
                   </select>
                 </Field>
 
-                <Field label="Model name">
+                <Field label="Model name" inferred={workload.inferred?.includes("model")}>
                 <select
     value={workload.model}
     onChange={(e) =>
@@ -286,7 +302,7 @@ export default function WorkloadAnalyzer() {
   </select>
 </Field>
 
-                <Field label="Requests per month">
+                <Field label="Requests per month" inferred={workload.inferred?.includes("requests")}>
                   <input
                     type="number"
                     min="1"
@@ -303,7 +319,7 @@ export default function WorkloadAnalyzer() {
                   />
                 </Field>
 
-                <Field label="Average input tokens per request">
+                <Field label="Average input tokens per request" inferred={workload.inferred?.includes("inputTokens")}>
                   <input
                     type="number"
                     min="0"
@@ -320,7 +336,7 @@ export default function WorkloadAnalyzer() {
                   />
                 </Field>
 
-                <Field label="Average output tokens per request">
+                <Field label="Average output tokens per request" inferred={workload.inferred?.includes("outputTokens")}>
                   <input
                     type="number"
                     min="0"
@@ -337,7 +353,7 @@ export default function WorkloadAnalyzer() {
                   />
                 </Field>
 
-                <Field label="Task type">
+                <Field label="Task type" inferred={workload.inferred?.includes("taskType")}>
                   <select
                     value={workload.taskType}
                     onChange={(e) =>
@@ -351,7 +367,7 @@ export default function WorkloadAnalyzer() {
                   </select>
                 </Field>
 
-                <Field label="Quality requirement">
+                <Field label="Quality requirement" inferred={workload.inferred?.includes("quality")}>
                   <select
                     value={workload.quality}
                     onChange={(e) =>
@@ -365,7 +381,7 @@ export default function WorkloadAnalyzer() {
                   </select>
                 </Field>
 
-                <Field label="Repeated input prefix (%)">
+                <Field label="Repeated input prefix (%)" inferred={workload.inferred?.includes("repeatedPrefix")}>
                   <input
                     type="number"
                     min="0"
@@ -382,7 +398,7 @@ export default function WorkloadAnalyzer() {
                   />
                 </Field>
 
-                <Field label="Requests eligible for 24-hour batch (%)">
+                <Field label="Requests eligible for 24-hour batch (%)" inferred={workload.inferred?.includes("batchEligible")}>
                   <input
                     type="number"
                     min="0"
@@ -412,41 +428,11 @@ export default function WorkloadAnalyzer() {
           Add another workload
         </button>
 
-        <section className="mt-10 rounded-2xl border border-indigo-100 bg-white p-6 shadow-sm md:p-8">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-[#635bff]">
-              <Sparkles size={22} />
-            </div>
-
-            <div>
-              <h2 className="font-bold text-slate-900">
-                Describe your workload with AI
-              </h2>
-
-              <p className="mt-1 text-xs text-slate-400">
-                Prefer explaining instead of filling out forms?
-              </p>
-            </div>
-          </div>
-
-          <textarea
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-            placeholder="Example: We run a customer support chatbot using OpenAI, handling around 100,000 conversations monthly. Each request has approximately 2,000 input tokens and 500 output tokens..."
-            rows={5}
-            maxLength={10000}
-            className="mt-6 w-full resize-y rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm leading-7 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-indigo-400 focus:ring-4 focus:ring-indigo-50"
-          />
-
-          <div className="mt-2 text-right text-xs text-slate-400">
-            {description.length}/10,000 characters
-          </div>
-
-          <p className="mt-3 text-xs leading-6 text-slate-400">
-            AI extraction will be enabled in the next development phase.
-            Your manual workload entries can already be saved and submitted.
-          </p>
-        </section>
+        <IntakePanel
+          description={description}
+          onDescriptionChange={setDescription}
+          onApply={applyIntake}
+        />
 
         <div className="mt-8 flex flex-col items-center justify-between gap-5 rounded-2xl border border-slate-200 bg-white p-6 md:flex-row">
           <div>
@@ -475,18 +461,25 @@ export default function WorkloadAnalyzer() {
 
 function Field({
   label,
+  inferred,
   children,
 }: {
   label: string;
+  inferred?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-xs font-semibold text-slate-600">
+      <span className="mb-2 flex items-center gap-2 text-xs font-semibold text-slate-600">
         {label}
+        {inferred && (
+          <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900">
+            AI estimate
+          </span>
+        )}
       </span>
 
-      {children}
+      <div className={inferred ? "rounded-xl ring-2 ring-amber-300" : undefined}>{children}</div>
     </label>
   );
 }
