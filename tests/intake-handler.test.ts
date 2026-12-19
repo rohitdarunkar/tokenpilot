@@ -8,6 +8,7 @@ import { toFormWorkload } from "../src/lib/intake/toForm";
 const NOW = Date.UTC(2026, 11, 18, 10, 0, 0);
 
 const env: IntakeEnv = {
+  provider: "anthropic",
   apiKey: "test-key",
   model: "claude-haiku-5-5",
   dailyBudgetUsd: 1,

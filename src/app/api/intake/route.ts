@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { clampBudget, MemoryStore, UpstashStore, type Store } from "@/lib/intake/guards";
 import { handleIntake, type IntakeEnv } from "@/lib/intake/handler";
 import { MAX_DESCRIPTION_CHARS } from "@/lib/intake/prompt";
+import type { Provider } from "@/lib/intake/providers";
 
 
 function num(value: string | undefined, fallback: number): number {
@@ -17,13 +18,23 @@ const store: Store =
   upstashUrl && upstashToken ? new UpstashStore(upstashUrl, upstashToken) : new MemoryStore();
 
 function readEnv(): IntakeEnv {
+  const geminiKey = process.env.GEMINI_API_KEY;
+  const anthropicKey = process.env.ANTHROPIC_API_KEY;
+  const requested = process.env.INTAKE_PROVIDER;
+  // Prefer the free Gemini tier when its key exists; INTAKE_PROVIDER overrides.
+  const provider: Provider =
+    requested === "anthropic" || requested === "gemini" ? requested : geminiKey ? "gemini" : "anthropic";
+  const gemini = provider === "gemini";
+
   return {
-    apiKey: process.env.ANTHROPIC_API_KEY,
-    model: process.env.INTAKE_MODEL ?? "claude-haiku-5-5",
+    provider,
+    apiKey: gemini ? geminiKey : anthropicKey,
+    model: process.env.INTAKE_MODEL ?? (gemini ? "gemini-3.8-flash" : "claude-haiku-5-5"),
     dailyBudgetUsd: clampBudget(num(process.env.INTAKE_DAILY_BUDGET_USD, 2)),
-    // Defaults are Haiku 5.5's higher long-prompt rates, a 5x over-estimate, on purpose.
-    inputPricePerM: num(process.env.INTAKE_INPUT_PRICE_PER_M, 0.5),
-    outputPricePerM: num(process.env.INTAKE_OUTPUT_PRICE_PER_M, 2.5),
+    // Defaults are the PAID rates (Gemini 3.8 Flash from 2027-01-01; Haiku 5.5 long-prompt), so the
+    // cap still holds if billing is ever enabled. A free-tier key without billing costs $0.
+    inputPricePerM: num(process.env.INTAKE_INPUT_PRICE_PER_M, gemini ? 1.5 : 0.5),
+    outputPricePerM: num(process.env.INTAKE_OUTPUT_PRICE_PER_M, gemini ? 7.5 : 2.5),
     production: process.env.NODE_ENV === "production",
     durableStore: Boolean(upstashUrl && upstashToken),
     timeoutMs: 15_000,

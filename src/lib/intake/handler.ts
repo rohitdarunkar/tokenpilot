@@ -1,14 +1,16 @@
 import { parseIntakeResponse } from "./parse";
+import { MAX_OUTPUT_TOKENS, buildRequest, extractError, extractText, type Provider } from "./providers";
 import {
   checkRateLimit,
   estimateWorstCaseCostUsd,
   reserveSpend,
   type Store,
 } from "./guards";
-import { MAX_DESCRIPTION_CHARS, MAX_OUTPUT_TOKENS, buildSystemPrompt, buildUserMessage } from "./prompt";
+import { MAX_DESCRIPTION_CHARS, buildSystemPrompt, buildUserMessage } from "./prompt";
 import type { IntakeResult } from "../schema";
 
 export interface IntakeEnv {
+  provider: Provider;
   apiKey?: string;
   model: string;
   dailyBudgetUsd: number;
@@ -74,7 +76,7 @@ export async function handleIntake(deps: IntakeDeps, ip: string, input: unknown)
     const system = buildSystemPrompt();
     const cost = estimateWorstCaseCostUsd({
       promptChars: system.length + description.length,
-      maxOutputTokens: MAX_OUTPUT_TOKENS,
+      maxOutputTokens: MAX_OUTPUT_TOKENS[env.provider],
       inputPricePerM: env.inputPricePerM,
       outputPricePerM: env.outputPricePerM,
     });
@@ -97,39 +99,31 @@ async function callModel(deps: IntakeDeps, system: string, description: string):
 
   let text: string;
   try {
-    const res = await deps.fetchFn("https://api.anthropic.com/v1/messages", {
+    const request = buildRequest(
+      { provider: env.provider, apiKey: env.apiKey ?? "", model: env.model },
+      system,
+      buildUserMessage(description),
+    );
+    const res = await deps.fetchFn(request.url, {
       method: "POST",
       signal: controller.signal,
-      headers: {
-        "content-type": "application/json",
-        "x-api-key": env.apiKey ?? "",
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: env.model,
-        max_tokens: MAX_OUTPUT_TOKENS,
-        system,
-        messages: [{ role: "user", content: buildUserMessage(description) }],
-      }),
+      headers: request.headers,
+      body: request.body,
     });
     if (!res.ok) {
-      let type: string | undefined;
-      let message: string | undefined;
+      let detail: { type?: string; message?: string } = {};
       try {
-        const body = (await res.json()) as { error?: { type?: string; message?: string } };
-        type = body.error?.type;
-        message = body.error?.message?.slice(0, 200);
+        detail = extractError(env.provider, await res.json());
       } catch {
         // Body was not JSON; the status code alone is still useful.
       }
-      deps.logError?.({ stage: "anthropic_response", status: res.status, type, message });
+      deps.logError?.({ stage: `${env.provider}_response`, status: res.status, ...detail });
       return fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
     }
-    const data = (await res.json()) as { content?: { type: string; text?: string }[] };
-    text = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
+    text = extractText(env.provider, await res.json());
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError";
-    deps.logError?.({ stage: aborted ? "anthropic_timeout" : "anthropic_network", message: error instanceof Error ? error.name : "unknown" });
+    deps.logError?.({ stage: aborted ? "timeout" : "network", message: error instanceof Error ? error.name : "unknown" });
     return aborted
       ? fail(504, "timeout", `The AI took too long to answer. ${MANUAL}`)
       : fail(502, "upstream_error", `We could not reach the AI service. ${MANUAL}`);
