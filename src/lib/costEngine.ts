@@ -1,10 +1,12 @@
 import { analyseWorkload } from "./engine/engine";
 import type { Report, WorkloadLine } from "./engine/types";
+import { QUALITY_BY_LABEL, TASKS_BY_LABEL } from "./labels";
 import { WorkloadLineSchema } from "./schema";
 
 /** Shape used by the analyzer form (display strings, percentages 0-100). */
 export interface WorkloadInput {
   id: string;
+  label?: string;
   provider: string;
   model: string;
   requests: number;
@@ -16,30 +18,17 @@ export interface WorkloadInput {
   batchEligible: number;
 }
 
-const TASKS: Record<string, WorkloadLine["task"]> = {
-  "Chat": "chat",
-  "Classification / Extraction": "classification_extraction",
-  "Summarisation": "summarisation",
-  "Code Generation": "code_generation",
-  "RAG / Q&A": "rag_qa",
-  "Agentic / Multi-step": "agentic",
-};
-
-const QUALITY: Record<string, WorkloadLine["quality"]> = {
-  "Must stay frontier": "frontier",
-  "Good enough is fine": "good_enough",
-  "Cheapest that works": "cheapest",
-};
 
 /** Convert a form row into the engine's validated line type. Throws a readable Error if invalid. */
 export function toWorkloadLine(input: WorkloadInput): WorkloadLine {
-  const task = TASKS[input.taskType];
-  const quality = QUALITY[input.quality];
+  const task = TASKS_BY_LABEL[input.taskType];
+  const quality = QUALITY_BY_LABEL[input.quality];
   if (!task) throw new Error(`Unknown task type: ${input.taskType}`);
   if (!quality) throw new Error(`Unknown quality requirement: ${input.quality}`);
 
   const parsed = WorkloadLineSchema.safeParse({
     id: input.id,
+    label: input.label || undefined,
     modelId: input.model,
     requestsPerMonth: input.requests,
     inputTokens: input.inputTokens,
