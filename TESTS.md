@@ -1,7 +1,7 @@
 # Tests
 
 Run everything: `npm test` (Vitest). CI also runs `npm run lint` and `npm run typecheck`.
-Total: **46 automated tests** in 7 files.
+Total: **51 automated tests** in 8 files.
 
 ## `tests/engine.test.ts`: cost engine (11 tests)
 | Test | What it proves |
@@ -32,6 +32,9 @@ Per-minute quota then block with a retry hint; each IP counted separately and re
 
 ## `tests/intake-handler.test.ts`: intake endpoint logic (12 tests)
 Rejects empty, non-string and over-long input before any model call; AI turns off cleanly with no key or no durable store in production; per-IP rate limit with Retry-After; model calls stop once the daily budget is spent; good answer returns validated lines; prose reply falls back with a clear message; hallucinated model id or empty list is rejected; upstream 500 and timeout map to a fallback; store failure fails closed; prompt lists every catalog id and wraps visitor text as data; AI output maps to form fields with inferred values marked.
+
+## `tests/intake-providers.test.ts`: LLM provider adapters (5 tests)
+Gemini request puts the key in a header, never the URL, and asks for JSON; text and error extraction for both providers (thought parts ignored); full intake flow against a mocked Gemini reply; a 429 free-quota error falls back cleanly and logs the cause without leaking the key; a blocked or empty answer is a failure, not a crash.
 
 ## `tests/prompts-doc.test.ts`: docs cannot drift (1 test)
 PROMPTS.md must contain the exact system prompt used in code.
