@@ -50,7 +50,17 @@ export async function POST(request: Request) {
   const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = forwarded || request.headers.get("x-real-ip") || "unknown";
 
-  const outcome = await handleIntake({ store, fetchFn: fetch, env: readEnv(), nowMs: Date.now() }, ip, description);
+  const outcome = await handleIntake(
+    {
+      store,
+      fetchFn: fetch,
+      env: readEnv(),
+      nowMs: Date.now(),
+      logError: (info) => console.error("[intake]", JSON.stringify(info)),
+    },
+    ip,
+    description,
+  );
   const headers: Record<string, string> = {};
   if ("retryAfterSeconds" in outcome && outcome.retryAfterSeconds) headers["Retry-After"] = String(outcome.retryAfterSeconds);
   return NextResponse.json(outcome.body, { status: outcome.status, headers });

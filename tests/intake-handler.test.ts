@@ -119,6 +119,22 @@ describe("intake handler: model output", () => {
     expect(timeout).toMatchObject({ status: 504, body: { reason: "timeout" } });
   });
 
+  it("logs the upstream status and error type for diagnosis without leaking the key or text", async () => {
+    const logs: unknown[] = [];
+    const denied = (async () =>
+      new Response(JSON.stringify({ error: { type: "invalid_request_error", message: "Your credit balance is too low" } }), { status: 400 })) as unknown as typeof fetch;
+    const out = await handleIntake(
+      deps({ fetchFn: denied, logError: (i) => logs.push(i) }),
+      "1.1.1.1",
+      "my secret customer data",
+    );
+    expect(out.body).toMatchObject({ ok: false, reason: "upstream_error" });
+    expect(logs[0]).toMatchObject({ stage: "anthropic_response", status: 400, type: "invalid_request_error" });
+    const logged = JSON.stringify(logs);
+    expect(logged).not.toContain("test-key");
+    expect(logged).not.toContain("secret customer data");
+  });
+
   it("fails closed if the counter store errors", async () => {
     const broken = { incrBy: async () => { throw new Error("redis down"); } };
     const out = await handleIntake(deps({ store: broken }), "1.1.1.1", "40k chats");

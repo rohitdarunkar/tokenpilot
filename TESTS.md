@@ -1,7 +1,7 @@
 # Tests
 
 Run everything: `npm test` (Vitest). CI also runs `npm run lint` and `npm run typecheck`.
-Total: **45 automated tests** in 7 files.
+Total: **46 automated tests** in 7 files.
 
 ## `tests/engine.test.ts`: cost engine (11 tests)
 | Test | What it proves |
@@ -30,7 +30,7 @@ Dollar formatting (no negative zero); chart levers appear in the engine's order 
 ## `tests/intake-guards.test.ts`: abuse protection (7 tests)
 Per-minute quota then block with a retry hint; each IP counted separately and reset next minute; per-day ceiling; spend reservations never pass the budget and refused ones are released; any configured budget is clamped under $5/day; worst-case cost estimate arithmetic; the Upstash store sends INCRBY and EXPIRE and returns the counter.
 
-## `tests/intake-handler.test.ts`: intake endpoint logic (11 tests)
+## `tests/intake-handler.test.ts`: intake endpoint logic (12 tests)
 Rejects empty, non-string and over-long input before any model call; AI turns off cleanly with no key or no durable store in production; per-IP rate limit with Retry-After; model calls stop once the daily budget is spent; good answer returns validated lines; prose reply falls back with a clear message; hallucinated model id or empty list is rejected; upstream 500 and timeout map to a fallback; store failure fails closed; prompt lists every catalog id and wraps visitor text as data; AI output maps to form fields with inferred values marked.
 
 ## `tests/prompts-doc.test.ts`: docs cannot drift (1 test)

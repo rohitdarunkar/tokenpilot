@@ -24,6 +24,8 @@ export interface IntakeDeps {
   fetchFn: typeof fetch;
   env: IntakeEnv;
   nowMs: number;
+  /** Server-side diagnostics only. Never receives the API key or the visitor's text. */
+  logError?: (info: { stage: string; status?: number; type?: string; message?: string }) => void;
 }
 
 export type FailureReason =
@@ -110,11 +112,24 @@ async function callModel(deps: IntakeDeps, system: string, description: string):
         messages: [{ role: "user", content: buildUserMessage(description) }],
       }),
     });
-    if (!res.ok) return fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
+    if (!res.ok) {
+      let type: string | undefined;
+      let message: string | undefined;
+      try {
+        const body = (await res.json()) as { error?: { type?: string; message?: string } };
+        type = body.error?.type;
+        message = body.error?.message?.slice(0, 200);
+      } catch {
+        // Body was not JSON; the status code alone is still useful.
+      }
+      deps.logError?.({ stage: "anthropic_response", status: res.status, type, message });
+      return fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
+    }
     const data = (await res.json()) as { content?: { type: string; text?: string }[] };
     text = (data.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join("");
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError";
+    deps.logError?.({ stage: aborted ? "anthropic_timeout" : "anthropic_network", message: error instanceof Error ? error.name : "unknown" });
     return aborted
       ? fail(504, "timeout", `The AI took too long to answer. ${MANUAL}`)
       : fail(502, "upstream_error", `We could not reach the AI service. ${MANUAL}`);
