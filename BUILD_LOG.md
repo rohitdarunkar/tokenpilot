@@ -23,7 +23,16 @@
 **Stuck on:** TODO
 **Tomorrow:** Plain-English intake: prompt, API route with rate limit and spend cap, review-and-edit step, manual fallback.
 
+## Day 4 — TODO (YYYY-MM-DD)
+**Hours worked:** TODO
+**Shipped today:** Plain-English intake end to end. The prompt generates its model list from the catalog. `POST /api/intake` validates input length, rate limits per IP (5 a minute, 30 a day), reserves worst-case cost against a daily budget clamped under $5 before every model call, calls the model with a 15-second timeout, validates the JSON with Zod, and returns typed failures. The analyzer fills the form from the result, marks every AI-estimated field with an "AI estimate" badge, clears a badge when the visitor edits the field, and offers Undo. If the AI is off, slow, rate limited or wrong, the manual form still works with a clear message. Counters use Upstash in production and fail closed without it. Wrote 19 new tests (45 total), PROMPTS.md and ARCHITECTURE.md. Browser-tested the AI-off fallback, the success path with a mocked reply, and the 413 oversize rejection.
+**Learned:** TODO (for example: `export const runtime` is rejected when `cacheComponents` is enabled; only the production build caught it)
+**Stuck on:** TODO
+**Tomorrow:** Lead capture (Supabase), transactional email, shareable report URL with Open Graph image.
+
 ## Assumptions made (brief: "write it here and move on")
 - Pricing date is 2026-12-15 and must be re-checked on submission day; Gemini 3.8 Flash doubles on 2027-01-01.
 - Open-weight models are priced on Together AI instead of Groq, because Groq's Llama pricing was unclear.
 - Routing assumes an easy-request share per task type (see `src/lib/engine/config.ts`); the cache hit rate is assumed to be 90%.
+- A nightly job with a per-run volume is read as 30 runs a month (see PROMPTS.md); the value is marked as inferred for the visitor to review.
+- The intake endpoint is switched off in production unless Upstash is configured, because an in-memory counter cannot enforce the daily cap across serverless instances.
