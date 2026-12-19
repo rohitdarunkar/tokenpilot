@@ -107,3 +107,21 @@ export async function reserveSpend(store: Store, costUsd: number, budgetUsd: num
   }
   return { ok: true, spentUsd: total / MICRO };
 }
+
+export type WindowResult = { ok: true } | { ok: false; retryAfterSeconds: number };
+
+/** Fixed-window limiter for any scope ("reports", "leads", ...). */
+export async function checkWindow(
+  store: Store,
+  scope: string,
+  ip: string,
+  nowMs: number,
+  limit: number,
+  windowSeconds: number,
+): Promise<WindowResult> {
+  const windowId = Math.floor(nowMs / (windowSeconds * 1000));
+  const count = await store.incrBy(`w:${scope}:${ip}:${windowId}`, 1, windowSeconds * 2);
+  if (count <= limit) return { ok: true };
+  const elapsed = Math.floor(nowMs / 1000) % windowSeconds;
+  return { ok: false, retryAfterSeconds: windowSeconds - elapsed };
+}
