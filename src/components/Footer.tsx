@@ -13,7 +13,7 @@ export default function Footer() {
           <span className="font-bold text-slate-900">tokenpilot.</span>
         </Link>
 
-        <p className="text-center text-xs text-slate-400">
+        <p className="text-center text-xs text-slate-500">
           © 2026 TokenPilot. Built to make AI spending smarter.
         </p>
 
@@ -24,6 +24,10 @@ export default function Footer() {
 
           <Link href="#how-it-works" className="hover:text-indigo-600">
             How it works
+          </Link>
+
+          <Link href="#faq" className="hover:text-indigo-600">
+            FAQ
           </Link>
         </div>
       </div>

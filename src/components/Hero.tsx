@@ -64,12 +64,12 @@ export default function Hero() {
                 <p className="text-sm font-bold text-slate-900">
                   AI Spending Overview
                 </p>
-                <p className="mt-1 text-xs text-slate-400">
+                <p className="mt-1 text-xs text-slate-500">
                   Illustrative dashboard preview
                 </p>
               </div>
 
-              <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-600">
+              <span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-700">
                 Optimization preview
               </span>
             </div>
@@ -77,30 +77,30 @@ export default function Hero() {
             <div className="grid gap-4 text-left sm:grid-cols-3">
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
                 <p className="text-xs text-slate-500">Current monthly spend</p>
-                <h3 className="mt-3 text-2xl font-bold text-slate-900">
+                <p className="mt-3 text-2xl font-bold text-slate-900">
                   $4,850
-                </h3>
-                <p className="mt-2 text-xs text-slate-400">
+                </p>
+                <p className="mt-2 text-xs text-slate-500">
                   Current API expenditure
                 </p>
               </div>
 
               <div className="rounded-xl border border-slate-100 bg-slate-50 p-5">
                 <p className="text-xs text-slate-500">Optimized monthly spend</p>
-                <h3 className="mt-3 text-2xl font-bold text-slate-900">
+                <p className="mt-3 text-2xl font-bold text-slate-900">
                   $2,910
-                </h3>
-                <p className="mt-2 text-xs text-emerald-600">
+                </p>
+                <p className="mt-2 text-xs text-emerald-700">
                   Illustrative estimate
                 </p>
               </div>
 
               <div className="rounded-xl border border-indigo-100 bg-indigo-50/70 p-5">
                 <p className="text-xs text-indigo-600">Potential monthly savings</p>
-                <h3 className="mt-3 text-2xl font-bold text-indigo-700">
+                <p className="mt-3 text-2xl font-bold text-indigo-700">
                   $1,940
-                </h3>
-                <p className="mt-2 text-xs text-indigo-500">
+                </p>
+                <p className="mt-2 text-xs text-indigo-700">
                   40% potential reduction
                 </p>
               </div>
@@ -111,7 +111,7 @@ export default function Hero() {
                 <p className="text-sm font-semibold text-slate-800">
                   Optimization opportunities
                 </p>
-                <span className="text-xs text-slate-400">
+                <span className="text-xs text-slate-500">
                   Illustrative data
                 </span>
               </div>
@@ -127,7 +127,7 @@ export default function Hero() {
                     <span className="font-medium text-slate-600">
                       {item.name}
                     </span>
-                    <span className="text-slate-400">Potential impact</span>
+                    <span className="text-slate-500">Potential impact</span>
                   </div>
 
                   <div className="h-2 overflow-hidden rounded-full bg-slate-100">

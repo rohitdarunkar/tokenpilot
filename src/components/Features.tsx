@@ -51,7 +51,7 @@ export default function Features() {
     <section id="features" className="section-padding bg-slate-50/70">
       <div className="container-width">
         <div className="mx-auto max-w-2xl text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#635bff]">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#4f46e5]">
             What you get
           </span>
 

@@ -197,7 +197,7 @@ export default function WorkloadAnalyzer() {
       <div className="container-width pt-14">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#635bff]">
+            <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-[#4f46e5]">
               <Cpu size={15} />
               Workload Analyzer
             </div>
@@ -247,7 +247,7 @@ export default function WorkloadAnalyzer() {
                       Workload {String(index + 1).padStart(2, "0")}{workload.label ? ` · ${workload.label}` : ""}
                     </h2>
 
-                    <p className="mt-1 text-xs text-slate-400">
+                    <p className="mt-1 text-xs text-slate-500">
                       Configure your model usage
                     </p>
                   </div>

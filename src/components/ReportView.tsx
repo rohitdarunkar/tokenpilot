@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, ArrowLeft, AlertTriangle, Info, TrendingDown } from "lucide-react";
-import LeverChart from "@/components/LeverChart";
+import LeverChart from "@/components/LeverChartLazy";
 import { getModel, MODELS, PROVIDER_LABELS } from "@/lib/data/models";
 import type { LineResult, Report } from "@/lib/engine/types";
 import { CACHE_HIT_RATE, COMMITTED_DISCOUNT, ROUTING_EASY_SHARE } from "@/lib/engine/config";

@@ -29,7 +29,7 @@ export default function HowItWorks() {
     <section id="how-it-works" className="section-padding bg-white">
       <div className="container-width">
         <div className="text-center">
-          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#635bff]">
+          <span className="text-xs font-bold uppercase tracking-[0.2em] text-[#4f46e5]">
             Simple process
           </span>
 
@@ -48,7 +48,7 @@ export default function HowItWorks() {
                   <Icon size={28} />
                 </div>
 
-                <p className="mt-7 text-xs font-bold tracking-widest text-indigo-500">
+                <p className="mt-7 text-xs font-bold tracking-widest text-indigo-700">
                   STEP {step.number}
                 </p>
 
