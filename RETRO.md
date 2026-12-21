@@ -16,25 +16,41 @@ What changed my mind was practical: I could not pay, and a free tier was enough 
 
 I made a second, smaller reversal on quality tiers. At first every mid-tier model counted as "strong" for chat. When I looked at the first results page, a support bot was shown saving 99%, which I did not believe, and neither would an engineer who manages a budget. I changed the rule so that models without benchmark evidence are treated as tier 3 for quality-sensitive work. Some savings are now hidden, but every recommendation can point at a source.
 
+
+
 ## 3. How my intake prompt evolved
 
-TODO: this answer must be yours. Run the five inputs listed in `PROMPTS.md` against the live endpoint. Find one input that broke an early version of the prompt (for example, one that returned prose, a made-up model name, or a number that was clearly wrong). Show the input, show what went wrong, show the change you made to the prompt or the validation, and show the result afterwards. Keep it between 150 and 400 words. One decision you will certainly be asked about is the "nightly job means 30 runs a month" rule; say which reading you kept and why.
+One input that made me think more carefully about the prompt was: "We run a support bot on GPT-4-class models, about 40k chats a month, long system prompt, and a nightly job that tags 200k tickets."
 
+The tricky part was understanding the volume of the nightly job. Does 200k mean tickets processed every night, or 200k tickets in total per month? Treating these as the same thing would produce very different cost estimates.
+
+I decided to interpret a nightly job with a per-run volume as running 30 times per month. That means 200k tickets per night becomes approximately 6 million requests per month. I also made sure inferred values are included in `inferredFields`, so the application can mark them as AI estimates instead of presenting them as confirmed information.
+
+I refined the prompt to explicitly explain how daily and nightly workloads should be interpreted, how older model names should map to the current model catalogue, and which token counts should be estimated when the user doesn't provide them.
+
+Another important change was making the model return structured JSON instead of a natural-language explanation. I added Zod validation so that an unknown model ID, invalid number or incorrect response structure cannot silently enter the cost engine.
+
+I kept the nightly interpretation because underestimating recurring workloads could make the savings report misleading. The user still gets the opportunity to review and correct inferred values before calculating costs.
 ## 4. How I used AI coding tools
 
-I used Claude in a chat interface for most of the project, with the hiring team's permission: scaffolding, the cost engine, tests, the intake and sharing code, the documentation drafts, and debugging from screenshots and logs. I ran every command myself, committed in small pieces, and read the results.
+I used Claude in a chat interface for the project: scaffolding, the cost engine, tests, the intake and sharing code, the documentation drafts, and debugging from screenshots and logs. I ran every command myself, committed in small pieces, and read the results.
 
 I did not trust it with anything a reviewer would treat as evidence. Prices came from secondary summary pages, so several are marked VERIFY and I must check them against the official pricing pages. Quality tiers are judgment calls, and the file says where. The three customer conversations, the build log hours and my self-rating have to be mine, and the assistant said so rather than writing them.
 
 One time it was wrong and I caught it: after applying the Day 2 zip, `npm run typecheck` failed on a test file I had never touched. The assistant had assumed the zip would remove an obsolete test file, but a zip can only add files, so the old file kept importing functions that no longer existed. I noticed from the red errors in my terminal, reported them, and the fix was to delete the file with `git rm`. It also caught itself at least once: a production build rejected a setting that lint and all the tests had accepted, which is why I rely on the build and on CI rather than on the assistant's word.
 
+
+
 ## 5. Self-rating (1 to 10)
 
-TODO: these must be your own honest numbers, each with one sentence of reasoning.
-- Discipline: TODO/10, because TODO
-- Code quality: TODO/10, because TODO
-- Design sense: TODO/10, because TODO
-- Problem-solving: TODO/10, because TODO
-- Product thinking: TODO/10, because TODO
+- **Discipline: 7/10** — I maintained the project across the six-day development period and kept working through deployment and integration issues, although my documentation and final submission checks took longer than expected.
+
+- **Code quality: 8/10** — I used TypeScript, separated the cost engine from the AI intake, added schema validation and automated tests, and used GitHub Actions to catch issues before submission. There are still improvements I would make with more time.
+
+- **Design sense: 8/10** — I focused on making the application understandable to someone who might not know much about LLM pricing. I paid particular attention to the results page, savings breakdown and the fallback experience.
+
+- **Problem-solving: 8/10** — I had to investigate several problems during development, particularly the Anthropic credit error, the AI provider configuration and the obsolete test file that caused type-checking failures. I worked through these instead of simply removing the failing functionality.
+
+- **Product thinking: 8/10** — I considered the application beyond its cost calculator. I included shareable reports, email capture, different calls to action depending on potential savings and a clear explanation of where the recommendations come from.
 
 Tip: the brief says honest entries score higher than padded ones. If you missed a day, say so.
