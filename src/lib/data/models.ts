@@ -11,7 +11,6 @@ const DEEPSEEK = "https://api-docs.deepseek.com/quick_start/pricing";
 const TOGETHER = "https://www.together.ai/pricing";
 
 export const MODELS: ModelPricing[] = [
-  // OpenAI
   {
     id: "openai/gpt-6.3-astra", provider: "openai", name: "GPT-6.3 Astra", modelClass: "flagship",
     inputPer1M: 8, outputPer1M: 40, cacheReadPer1M: 0.4, cacheWriteMultiplier: 1.25,
@@ -26,11 +25,10 @@ export const MODELS: ModelPricing[] = [
   },
   {
     id: "openai/gpt-6-luna", provider: "openai", name: "GPT-6 Luna", modelClass: "small",
-    inputPer1M: 0.1, outputPer1M: 0.5, cacheReadPer1M: 0.01, cacheWriteMultiplier: 1,
+    inputPer1M: 0.1, outputPer1M: 0.5, cacheReadPer1M: 0.01, cacheWriteMultiplier: 1.25,
     batchDiscount: 0.5, cacheStacksWithBatch: false, sourceUrl: OPENAI, checkedOn: CHECKED,
-    notes: "No cache-write price found for Luna; assumed no surcharge. Verify.",
+    notes: "30-minute cache write $0.125/1M (1.25x input). Batch $0.05 in / $0.25 out.",
   },
-  // Anthropic
   {
     id: "anthropic/claude-fable-5-2", provider: "anthropic", name: "Claude Fable 5.2", modelClass: "flagship",
     inputPer1M: 8, outputPer1M: 40, cacheReadPer1M: 0.2, cacheWriteMultiplier: 1.25,
@@ -55,7 +53,6 @@ export const MODELS: ModelPricing[] = [
     batchDiscount: 0.5, cacheStacksWithBatch: true, sourceUrl: ANTHROPIC, checkedOn: CHECKED,
     notes: "Rates for prompts up to 100K tokens; above that input $0.50 / output $2.50. 5-minute cache write $0.125/1M.",
   },
-  // Google
   {
     id: "google/gemini-4-carbon", provider: "google", name: "Gemini 4 Carbon", modelClass: "flagship",
     inputPer1M: 4, outputPer1M: 20, cacheReadPer1M: 0.2, cacheWriteMultiplier: 1,
@@ -74,7 +71,6 @@ export const MODELS: ModelPricing[] = [
     batchDiscount: 0.5, cacheStacksWithBatch: true, sourceUrl: GOOGLE, checkedOn: CHECKED,
     notes: "Explicit caching adds $1.00/1M-token/hour storage, not modelled.",
   },
-  // Mistral
   {
     id: "mistral/mistral-large-4", provider: "mistral", name: "Mistral Large 4", modelClass: "flagship",
     inputPer1M: 0.7, outputPer1M: 2.1, cacheReadPer1M: 0.07, cacheWriteMultiplier: 1,
@@ -92,7 +88,6 @@ export const MODELS: ModelPricing[] = [
     inputPer1M: 0.1, outputPer1M: 0.1, cacheReadPer1M: 0.01, cacheWriteMultiplier: 1,
     batchDiscount: 0.5, cacheStacksWithBatch: false, sourceUrl: MISTRAL, checkedOn: CHECKED,
   },
-  // DeepSeek (peak / standard rates, the conservative choice; off-peak is half)
   {
     id: "deepseek/deepseek-v4-pro", provider: "deepseek", name: "DeepSeek V4 Pro", modelClass: "flagship",
     inputPer1M: 1.32, outputPer1M: 3.96, cacheReadPer1M: 0.044, cacheWriteMultiplier: 1,
@@ -105,24 +100,23 @@ export const MODELS: ModelPricing[] = [
     batchDiscount: 0, cacheStacksWithBatch: false, sourceUrl: DEEPSEEK, checkedOn: CHECKED,
     notes: "Peak rate; off-peak is half ($0.15/$0.60). Automatic caching, no write surcharge.",
   },
-  // Open-weight models on Together AI
   {
     id: "together/muse-spark-open-816b", provider: "together", name: "Muse Spark Open 816B (Together)", modelClass: "flagship",
     inputPer1M: 1.25, outputPer1M: 4.25, cacheReadPer1M: 0.15, cacheWriteMultiplier: 1,
-    batchDiscount: 0.5, cacheStacksWithBatch: false, sourceUrl: TOGETHER, checkedOn: CHECKED,
-    notes: "Open-weight (Meta). Together batch discount of 50% is assumed; VERIFY on pricing page.",
+    batchDiscount: 0, cacheStacksWithBatch: false, sourceUrl: TOGETHER, checkedOn: CHECKED,
+    notes: "Open-weight (Meta). Not on Together's discounted-batch list, so batch runs at standard rates.",
   },
   {
     id: "together/llama-3.3-70b-turbo", provider: "together", name: "Llama 3.3 70B Turbo (Together)", modelClass: "mid",
     inputPer1M: 1.04, outputPer1M: 1.04, cacheReadPer1M: null, cacheWriteMultiplier: 1,
     batchDiscount: 0.5, cacheStacksWithBatch: false, sourceUrl: "https://docs.together.ai/docs/serverless", checkedOn: CHECKED,
-    notes: "No cached-input price listed. Batch discount assumed 50%; VERIFY.",
+    notes: "No cached-input price listed. 50% batch discount confirmed on Together's batch docs: https://docs.together.ai/docs/inference/batch/overview",
   },
   {
     id: "together/llama-3-8b-lite", provider: "together", name: "Llama 3 8B Instruct Lite (Together)", modelClass: "small",
     inputPer1M: 0.14, outputPer1M: 0.14, cacheReadPer1M: null, cacheWriteMultiplier: 1,
-    batchDiscount: 0.5, cacheStacksWithBatch: false, sourceUrl: TOGETHER, checkedOn: CHECKED,
-    notes: "Batch discount assumed 50%; VERIFY.",
+    batchDiscount: 0, cacheStacksWithBatch: false, sourceUrl: TOGETHER, checkedOn: CHECKED,
+    notes: "Not on Together's discounted-batch list, so batch runs at standard rates.",
   },
 ];
 
@@ -132,7 +126,6 @@ export function getModel(id: string): ModelPricing {
   return model;
 }
 
-/** Display labels used by the analyzer UI's provider dropdown. */
 export const PROVIDER_LABELS: Record<ModelPricing["provider"], string> = {
   openai: "OpenAI",
   anthropic: "Anthropic",

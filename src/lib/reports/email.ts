@@ -16,7 +16,6 @@ export interface ReportEmail {
   text: string;
 }
 
-/** Plain, honest email: the link is the point. Nothing in it comes from user-typed text except what is escaped. */
 export function buildReportEmail(args: { url: string; report: Report; intent: string }): ReportEmail {
   const { url, report, intent } = args;
   const headline =
@@ -65,7 +64,6 @@ export async function sendEmail(args: {
       try {
         message = ((await res.json()) as { message?: string }).message?.slice(0, 200);
       } catch {
-        // Body was not JSON.
       }
       args.onError?.({ status: res.status, message });
       return "failed";

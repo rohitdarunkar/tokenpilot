@@ -80,7 +80,6 @@ describe("intake handler: validation and guards", () => {
       calls++;
       return new Response(JSON.stringify({ content: [{ type: "text", text: JSON.stringify({ lines: [goodLine] }) }] }));
     }) as unknown as typeof fetch;
-    // A tiny budget that fits roughly one worst-case reservation.
     const d = deps({ fetchFn: counting, env: { ...env, dailyBudgetUsd: 0.012 } });
     const results = [];
     for (let i = 0; i < 4; i++) results.push(await handleIntake(d, `10.0.0.${i}`, "40k chats a month"));

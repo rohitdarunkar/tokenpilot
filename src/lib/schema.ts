@@ -29,7 +29,6 @@ export const WorkloadLineSchema = z.object({
 
 export const WorkloadSchema = z.array(WorkloadLineSchema).min(1).max(10);
 
-/** Fields the LLM may fill in; each can be flagged as inferred so the UI can mark it. */
 export const IntakeResultSchema = z.object({
   lines: z
     .array(

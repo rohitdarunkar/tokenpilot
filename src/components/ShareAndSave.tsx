@@ -67,7 +67,6 @@ function ShareCard({ lines }: { lines: Lines }) {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard can be blocked; the link is still selectable in the field.
     }
   }
 
@@ -204,7 +203,6 @@ function LeadCard({ lines, wantsCallCard, alertsCard }: { lines: Lines; wantsCal
           </label>
         )}
 
-        {/* Honeypot: invisible to people, tempting to bots. */}
         <div aria-hidden="true" style={{ position: "absolute", left: "-10000px", width: 1, height: 1, overflow: "hidden" }}>
           <label>Leave this empty<input tabIndex={-1} autoComplete="off" value={honeypot} onChange={(e) => setHoneypot(e.target.value)} /></label>
         </div>

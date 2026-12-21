@@ -40,7 +40,6 @@ describe("daily spend cap", () => {
     const store = new MemoryStore(() => T0);
     expect((await reserveSpend(store, 0.6, 1, T0)).ok).toBe(true);
     expect((await reserveSpend(store, 0.6, 1, T0)).ok).toBe(false);
-    // The refused 0.6 was released, so a smaller call still fits.
     expect((await reserveSpend(store, 0.3, 1, T0)).ok).toBe(true);
   });
 
@@ -53,7 +52,6 @@ describe("daily spend cap", () => {
 
   it("estimates a worst-case call cost from prompt size and output allowance", () => {
     const cost = estimateWorstCaseCostUsd({ promptChars: 4000, maxOutputTokens: 1500, inputPricePerM: 0.5, outputPricePerM: 2.5 });
-    // 2000 input tokens * $0.5/M + 1500 * $2.5/M = $0.00475
     expect(cost).toBeCloseTo(0.00475, 8);
   });
 });

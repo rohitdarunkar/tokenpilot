@@ -23,7 +23,6 @@ export default function ReportView({
   report: Report;
   mode?: "private" | "public";
   priceDate?: string;
-  /** Rendered right after the verdict card (the share and lead section on the private page). */
   children?: React.ReactNode;
 }) {
   const copy = verdictCopy(report);

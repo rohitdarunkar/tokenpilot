@@ -4,7 +4,6 @@ export type ParseOutcome =
   | { ok: true; data: IntakeResult }
   | { ok: false; reason: "empty" | "not_json" | "invalid_schema"; detail: string };
 
-/** Turn raw LLM text into validated workload lines, or a typed failure for the fallback UI. */
 export function parseIntakeResponse(raw: string): ParseOutcome {
   const text = raw.trim();
   if (!text) return { ok: false, reason: "empty", detail: "Model returned no text." };

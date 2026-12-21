@@ -29,7 +29,6 @@ function compute(raw: string | null | undefined): State {
     const parsed = JSON.parse(raw) as { workloads?: WorkloadInput[]; createdAt?: string };
     if (!Array.isArray(parsed.workloads) || parsed.workloads.length === 0) return { status: "empty" };
     const labelled = parsed.workloads.map(toWorkloadLine);
-    // Labels may contain a company name: shown here, never sent to the server or a public page.
     const lines = labelled.map((w) => {
       const rest: Omit<WorkloadLine, "label"> & { label?: string } = { ...w };
       delete rest.label;

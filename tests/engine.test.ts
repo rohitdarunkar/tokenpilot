@@ -20,7 +20,6 @@ const line = (o: Partial<WorkloadLine> = {}): WorkloadLine => ({ ...base, ...o }
 
 describe("cost engine", () => {
   it("computes current monthly cost from published per-token prices", () => {
-    // 40k * (2000*$8 + 500*$40)/1M = 40k * $0.036 = $1,440
     const r = analyseWorkload([line()]);
     expect(r.currentMonthly).toBeCloseTo(1440, 6);
   });
@@ -37,7 +36,6 @@ describe("cost engine", () => {
   it("never recommends a small model for agentic work unless the user accepts 'cheapest'", () => {
     const r = analyseWorkload([line({ task: "agentic", quality: "good_enough" })]);
     expect(getModel(r.lines[0].recommendedModelId).modelClass).not.toBe("small");
-    // Only a small, documented share of agentic traffic may be routed down.
     expect(r.lines[0].routing?.easyShare ?? 0).toBeLessThanOrEqual(0.1);
   });
 
@@ -61,7 +59,6 @@ describe("cost engine", () => {
     const savingOnCurrent =
       requestCost(current, l, { batch: false, cache: false }) -
       requestCost(current, l, { batch: false, cache: true });
-    // Pipeline caching saving must be based on the cheaper model, so it is smaller.
     expect(r.levers.caching).toBeLessThan(savingOnCurrent * l.requestsPerMonth);
     expect(r.levers.caching).toBeGreaterThan(0);
     expect(savingOnRec).toBeLessThan(savingOnCurrent);
@@ -85,8 +82,6 @@ describe("cost engine", () => {
           requestCost(cur, l, { batch: false, cache: true })));
     const r = analyseWorkload([l]);
     const preCommitted = r.byLever.batch + r.byLever.caching;
-    // Batch + caching measured in sequence on the final model, never exceeding naive stacking
-    // of both levers on the original expensive model.
     expect(preCommitted).toBeLessThan(alone);
   });
 

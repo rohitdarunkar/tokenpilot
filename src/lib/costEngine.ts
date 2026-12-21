@@ -3,7 +3,6 @@ import type { Report, WorkloadLine } from "./engine/types";
 import { QUALITY_BY_LABEL, TASKS_BY_LABEL } from "./labels";
 import { WorkloadLineSchema } from "./schema";
 
-/** Shape used by the analyzer form (display strings, percentages 0-100). */
 export interface WorkloadInput {
   id: string;
   label?: string;
@@ -19,7 +18,6 @@ export interface WorkloadInput {
 }
 
 
-/** Convert a form row into the engine's validated line type. Throws a readable Error if invalid. */
 export function toWorkloadLine(input: WorkloadInput): WorkloadLine {
   const task = TASKS_BY_LABEL[input.taskType];
   const quality = QUALITY_BY_LABEL[input.quality];

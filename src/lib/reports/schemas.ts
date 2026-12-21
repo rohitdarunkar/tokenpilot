@@ -12,11 +12,9 @@ export const LeadSchema = z.object({
   intent: z.enum(["save_report", "call", "price_alerts"]).default("save_report"),
 });
 
-/** Client request. Note there are NO savings figures here: the server computes them itself. */
 export const CreateReportSchema = z.object({
   workloads: z.array(WorkloadLineSchema.omit({ label: true })).min(1).max(10),
   lead: LeadSchema.optional(),
-  /** Honeypot. Real people never see or fill this field. */
   website: z.string().max(200).optional(),
 });
 

@@ -1,12 +1,9 @@
--- Run this once in Supabase: SQL Editor -> New query -> paste -> Run.
--- Row Level Security is ON and there are NO policies, so the public anon key can read nothing.
--- Only the server, using the service_role key, can read or write these tables.
 
 create table if not exists public.reports (
   id          text primary key check (id ~ '^[A-Za-z0-9]{10}$'),
-  workloads   jsonb not null,            -- validated engine inputs, no labels, no contact details
-  report      jsonb not null,            -- computed snapshot, so a shared link never changes under people
-  price_date  text  not null,            -- date the prices were checked
+  workloads   jsonb not null,
+  report      jsonb not null,
+  price_date  text  not null,
   created_at  timestamptz not null default now()
 );
 
@@ -27,4 +24,3 @@ create index if not exists leads_created_idx on public.leads (created_at desc);
 
 alter table public.reports enable row level security;
 alter table public.leads   enable row level security;
--- Intentionally no "create policy" statements.

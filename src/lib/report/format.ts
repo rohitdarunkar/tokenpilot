@@ -21,7 +21,6 @@ export const TIER_LABELS: Record<QualityTier, string> = {
   4: "Not recommended",
 };
 
-/** Levers in the exact order the engine applies them, with the reason for that order. */
 export const LEVER_ORDER: { key: LeverKey; label: string; why: string; color: string }[] = [
   {
     key: "downgrade",
@@ -111,7 +110,6 @@ export function verdictCopy(report: Report): VerdictCopy {
   }
 }
 
-/** Savings this large usually mean the quality requirement, not price, is the real question. */
 export const AGGRESSIVE_SAVINGS_SHARE = 0.7;
 
 export function isAggressiveSavings(report: Report): boolean {

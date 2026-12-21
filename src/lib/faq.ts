@@ -1,4 +1,3 @@
-/** Single source of truth for the landing-page FAQ. LANDING_COPY.md must match (a test checks it). */
 export const FAQ: { question: string; answer: string }[] = [
   {
     question: "Is my data stored?",

@@ -3,7 +3,6 @@ import { MODELS, PROVIDER_LABELS } from "../data/models";
 export const MAX_DESCRIPTION_CHARS = 2000;
 export const MAX_OUTPUT_TOKENS = 1500;
 
-/** Sample inputs and failure modes are documented in PROMPTS.md. */
 export function buildSystemPrompt(): string {
   const catalog = MODELS.map((m) => `- ${m.id} | ${m.name} | ${PROVIDER_LABELS[m.provider]} | ${m.modelClass}`).join("\n");
 

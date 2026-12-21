@@ -8,7 +8,6 @@ export interface StorageConfig {
   fetchFn: typeof fetch;
 }
 
-/** Everything a public visitor may ever see. Contact details are never part of this type. */
 export interface PublicReport {
   id: string;
   createdAt: string;
@@ -16,16 +15,12 @@ export interface PublicReport {
   report: Report;
 }
 
-/** The only columns selected for the public page. Tested so a contact field cannot slip in. */
 export const PUBLIC_COLUMNS = "id,created_at,price_date,report";
 
 function headers(cfg: StorageConfig, extra: Record<string, string> = {}) {
-  return {
-    apikey: cfg.serviceRoleKey,
-    Authorization: `Bearer ${cfg.serviceRoleKey}`,
-    "Content-Type": "application/json",
-    ...extra,
-  };
+  const h: Record<string, string> = { apikey: cfg.serviceRoleKey, "Content-Type": "application/json", ...extra };
+  if (cfg.serviceRoleKey.startsWith("eyJ")) h.Authorization = `Bearer ${cfg.serviceRoleKey}`;
+  return h;
 }
 
 async function ensureOk(res: Response, what: string) {

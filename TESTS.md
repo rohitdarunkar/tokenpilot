@@ -1,7 +1,7 @@
 # Tests
 
 Run everything: `npm test` (Vitest). CI also runs `npm run lint` and `npm run typecheck`.
-Total: **66 automated tests** in 10 files.
+Total: **67 automated tests** in 10 files.
 
 ## `tests/engine.test.ts`: cost engine (11 tests)
 | Test | What it proves |
@@ -36,8 +36,8 @@ Rejects empty, non-string and over-long input before any model call; AI turns of
 ## `tests/intake-providers.test.ts`: LLM provider adapters (5 tests)
 Gemini request puts the key in a header, never the URL, and asks for JSON; text and error extraction for both providers (thought parts ignored); full intake flow against a mocked Gemini reply; a 429 free-quota error falls back cleanly and logs the cause without leaking the key; a blocked or empty answer is a failure, not a crash.
 
-## `tests/reports.test.ts`: saving, sharing and lead capture (13 tests)
-Report ids are valid, unique and unguessable, and path-like ids are rejected; bad emails and unknown models fail validation, and emails are normalised; a report can be created with no contact details; the server recomputes savings and ignores any figure the client sends; a lead is stored in its own table, never inside the report row, and the email contains the report link; a failing email provider still saves the report and says so; the daily email cap skips sending but keeps saving the lead; per-IP rate limiting returns a retry time; honeypot submissions store nothing; missing or failing storage degrades gracefully; the public query selects only public columns; the service key never reaches the browser or the email; email HTML escapes user text and an efficient setup gets honest wording.
+## `tests/reports.test.ts`: saving, sharing and lead capture (14 tests)
+Report ids are valid, unique and unguessable, and path-like ids are rejected; bad emails and unknown models fail validation, and emails are normalised; a report can be created with no contact details; the server recomputes savings and ignores any figure the client sends; a lead is stored in its own table, never inside the report row, and the email contains the report link; a failing email provider still saves the report and says so; the daily email cap skips sending but keeps saving the lead; per-IP rate limiting returns a retry time; honeypot submissions store nothing; missing or failing storage degrades gracefully; the public query selects only public columns; the service key never reaches the browser or the email, and is sent in the right header for legacy and new-style Supabase keys; email HTML escapes user text and an efficient setup gets honest wording.
 
 ## `tests/landing-copy.test.ts`: landing copy cannot drift (2 tests)
 Every FAQ question and answer shown on the site appears word for word in LANDING_COPY.md (including "Is my data stored?" and "How accurate is this?"); the headline stays within 10 words, the subheadline within 25, and the social proof is labelled as mocked.

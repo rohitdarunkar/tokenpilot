@@ -1,7 +1,5 @@
-/** Abuse protection for the LLM endpoint: per-IP rate limits and a hard daily spend cap. */
 
 export interface Store {
-  /** Atomically add `amount` to an integer counter, refresh its TTL, and return the new value. */
   incrBy(key: string, amount: number, ttlSeconds: number): Promise<number>;
 }
 
@@ -18,7 +16,6 @@ export class MemoryStore implements Store {
   }
 }
 
-/** Durable counters over Upstash's REST API, shared across serverless instances. */
 export class UpstashStore implements Store {
   constructor(
     private url: string,
@@ -72,7 +69,6 @@ export async function checkRateLimit(
   return { ok: true };
 }
 
-/** The brief requires that no visitor can cost more than $5/day, so the budget is clamped below that. */
 export const MAX_DAILY_BUDGET_USD = 4.5;
 
 export function clampBudget(requested: number): number {
@@ -80,7 +76,6 @@ export function clampBudget(requested: number): number {
   return Math.min(requested, MAX_DAILY_BUDGET_USD);
 }
 
-/** Worst-case cost of one call: assume 2 characters per token in, and the full output allowance out. */
 export function estimateWorstCaseCostUsd(args: {
   promptChars: number;
   maxOutputTokens: number;
@@ -95,7 +90,6 @@ const MICRO = 1_000_000;
 
 export type SpendResult = { ok: true; spentUsd: number } | { ok: false; spentUsd: number };
 
-/** Reserve the worst-case cost BEFORE calling the model. If it would pass the cap, release it and refuse. */
 export async function reserveSpend(store: Store, costUsd: number, budgetUsd: number, nowMs: number): Promise<SpendResult> {
   const day = Math.floor(nowMs / 86_400_000);
   const key = `spend:${day}`;
@@ -110,7 +104,6 @@ export async function reserveSpend(store: Store, costUsd: number, budgetUsd: num
 
 export type WindowResult = { ok: true } | { ok: false; retryAfterSeconds: number };
 
-/** Fixed-window limiter for any scope ("reports", "leads", ...). */
 export async function checkWindow(
   store: Store,
   scope: string,

@@ -71,8 +71,6 @@ export default function WorkloadAnalyzer() {
   const [saved, setSaved] = useState(false);
   const [banner, setBanner] = useState<{ count: number; previous: Workload[] } | null>(null);
 
-  // Restoring saved form state after hydration is a legitimate effect-time setState;
-  // reading localStorage during render would cause a server/client hydration mismatch.
   /* eslint-disable react-hooks/set-state-in-effect */
   useEffect(() => {
     const stored = localStorage.getItem(STORAGE_KEY);
@@ -105,7 +103,6 @@ export default function WorkloadAnalyzer() {
       description,
     };
 
-    // Debounced save: avoids writing on every keystroke and keeps setState out of the effect body.
     const save = setTimeout(() => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       setSaved(true);
@@ -127,7 +124,6 @@ export default function WorkloadAnalyzer() {
       current.map((workload) => {
         if (workload.id !== id) return workload;
         const inferred = workload.inferred?.filter((f) => f !== field);
-        // Changing provider invalidates the chosen model, which belongs to the old provider.
         return field === "provider"
           ? { ...workload, provider: String(value), model: "", inferred }
           : { ...workload, [field]: value, inferred };

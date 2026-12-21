@@ -1,6 +1,5 @@
 import type { QualityRequirement, TaskType } from "./engine/types";
 
-/** Display strings used by the analyzer form, keyed by the engine's enum values. */
 export const TASK_LABELS: Record<TaskType, string> = {
   chat: "Chat",
   classification_extraction: "Classification / Extraction",

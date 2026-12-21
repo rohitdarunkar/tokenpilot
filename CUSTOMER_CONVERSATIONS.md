@@ -1,7 +1,5 @@
 # Customer conversations
 
-> Three REAL conversations of 10 to 15 minutes each, with people who pay for LLM APIs. **Do not invent or embellish.** The brief treats invented interviews as an instant rejection, and a reviewer can ask you about any detail. See `docs/INTERVIEW_GUIDE.md` for how to find people and what to ask. Each conversation must be 150 to 300 words. Delete this note when you are done.
-
 ## Conversation 1
 - **Name or initials:** TODO
 - **Role:** TODO

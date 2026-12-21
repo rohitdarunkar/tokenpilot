@@ -23,7 +23,6 @@ const M = 1_000_000;
 
 interface Lane {
   model: ModelPricing;
-  /** Share of this line's requests served by the model (lanes sum to 1). */
   share: number;
 }
 
@@ -32,16 +31,13 @@ interface StageFlags {
   cache: boolean;
 }
 
-/** Effective price per 1M cached-prefix tokens given hit rate and write surcharge. */
 function cachedPrefixRate(model: ModelPricing): number {
   if (model.cacheReadPer1M === null) return model.inputPer1M;
   const missRate = model.inputPer1M * model.cacheWriteMultiplier;
   const blended = CACHE_HIT_RATE * model.cacheReadPer1M + (1 - CACHE_HIT_RATE) * missRate;
-  // Caching is never worse than not caching: you simply would not enable it.
   return Math.min(blended, model.inputPer1M);
 }
 
-/** Cost in USD of ONE request on a model under the given flags. */
 export function requestCost(
   model: ModelPricing,
   line: Pick<WorkloadLine, "inputTokens" | "outputTokens" | "cachedPrefixShare" | "batchShare">,
@@ -83,7 +79,6 @@ function monthlyCost(lanes: Lane[], line: WorkloadLine, flags: StageFlags): numb
 
 const NO_LEVERS: StageFlags = { batch: false, cache: false };
 
-/** Cheapest model (by list price for this line) that meets the requirement. */
 function eligibleByCost(line: WorkloadLine): { model: ModelPricing; monthly: number }[] {
   return MODELS.filter((m) => meetsRequirement(m, line.task, line.quality))
     .map((model) => ({ model, monthly: monthlyCost([{ model, share: 1 }], line, NO_LEVERS) }))
@@ -108,7 +103,6 @@ function analyseLine(line: WorkloadLine): LineResult {
     warnings.push("Your current model sits below the quality bar you selected for this task.");
   }
 
-  // Lever 1: downgrade
   const ranked = eligibleByCost(line);
   const best = ranked[0];
   const recommended =
@@ -116,7 +110,6 @@ function analyseLine(line: WorkloadLine): LineResult {
   const recLanes: Lane[] = [{ model: recommended, share: 1 }];
   const afterDowngrade = monthlyCost(recLanes, line, NO_LEVERS);
 
-  // Lever 2: routing (easy traffic to the cheapest capable model)
   let routing: LineResult["routing"] = null;
   let lanes = recLanes;
   if (line.quality !== "frontier") {
@@ -134,11 +127,8 @@ function analyseLine(line: WorkloadLine): LineResult {
   }
   const afterRouting = monthlyCost(lanes, line, NO_LEVERS);
 
-  // Lever 3: batch, applied to the post-routing lanes
   const afterBatch = monthlyCost(lanes, line, { batch: true, cache: false });
-  // Lever 4: caching, on the post-routing lanes with batch already applied
   const afterCache = monthlyCost(lanes, line, { batch: true, cache: true });
-  // Lever 5: Meterline committed capacity, flat discount on what is left
   const afterCommitted = afterCache * (1 - COMMITTED_DISCOUNT);
 
   const stages = [currentMonthly, afterDowngrade, afterRouting, afterBatch, afterCache, afterCommitted];

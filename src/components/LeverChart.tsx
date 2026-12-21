@@ -3,7 +3,6 @@
 import { Bar, BarChart, Cell, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { formatUSD, type LeverDatum } from "@/lib/report/format";
 
-/** The chart itself. Loaded lazily by LeverChartLazy so the charting library stays out of the initial bundle. */
 export default function LeverChart({ data }: { data: LeverDatum[] }) {
   return (
     <ResponsiveContainer width="100%" height="100%">

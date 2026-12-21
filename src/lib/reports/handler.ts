@@ -47,7 +47,6 @@ export async function handleCreateReport(deps: ReportsDeps, ip: string, input: u
   }
   const { workloads, lead, website } = parsed.data;
 
-  // Honeypot: pretend success so bots learn nothing, store nothing.
   if (website && website.trim() !== "") {
     return { status: 200, body: { ok: true, id: "xxxxxxxxxx", url: env.siteUrl, email: "not_requested" } };
   }
@@ -67,7 +66,6 @@ export async function handleCreateReport(deps: ReportsDeps, ip: string, input: u
     return fail(503, "storage_error", "We could not save that right now. Please try again in a moment.");
   }
 
-  // The server recomputes everything. Nothing the client says about savings is ever stored.
   const lines: WorkloadLine[] = workloads;
   const report = analyseWorkload(lines);
   const id = (deps.newId ?? newReportId)();

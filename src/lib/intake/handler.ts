@@ -26,7 +26,6 @@ export interface IntakeDeps {
   fetchFn: typeof fetch;
   env: IntakeEnv;
   nowMs: number;
-  /** Server-side diagnostics only. Never receives the API key or the visitor's text. */
   logError?: (info: { stage: string; status?: number; type?: string; message?: string }) => void;
 }
 
@@ -62,7 +61,6 @@ export async function handleIntake(deps: IntakeDeps, ip: string, input: unknown)
     return fail(413, "too_long", `Keep the description under ${MAX_DESCRIPTION_CHARS} characters. ${MANUAL}`);
   }
 
-  // Fail closed: without a durable counter the daily cap cannot be enforced across serverless instances.
   if (!env.apiKey || (env.production && !env.durableStore)) {
     return fail(503, "ai_disabled", `AI intake is switched off right now. ${MANUAL}`);
   }
@@ -87,7 +85,6 @@ export async function handleIntake(deps: IntakeDeps, ip: string, input: unknown)
 
     return await callModel(deps, system, description);
   } catch {
-    // Any store failure must not open the gate: treat it as unavailable.
     return fail(503, "ai_disabled", `AI intake is unavailable right now. ${MANUAL}`);
   }
 }
@@ -115,7 +112,6 @@ async function callModel(deps: IntakeDeps, system: string, description: string):
       try {
         detail = extractError(env.provider, await res.json());
       } catch {
-        // Body was not JSON; the status code alone is still useful.
       }
       deps.logError?.({ stage: `${env.provider}_response`, status: res.status, ...detail });
       return fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);

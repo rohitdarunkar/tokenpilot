@@ -149,6 +149,19 @@ describe("public report and email safety", () => {
     expect(await getPublicReport({ url: "x", serviceRoleKey: SERVICE_KEY, fetchFn }, "bad/id")).toBeNull();
   });
 
+  it("sends new-style secret keys only as apikey and legacy JWT keys in both headers", async () => {
+    const seen: Record<string, string>[] = [];
+    const fetchFn = (async (_u: string, init: RequestInit) => {
+      seen.push(init.headers as Record<string, string>);
+      return new Response("[]");
+    }) as unknown as typeof fetch;
+    await getPublicReport({ url: "https://db.example.co", serviceRoleKey: "sb_secret_abc123", fetchFn }, "Ab12Cd34Ef");
+    await getPublicReport({ url: "https://db.example.co", serviceRoleKey: "eyJhbGciOi.payload.sig", fetchFn }, "Ab12Cd34Ef");
+    expect(seen[0].apikey).toBe("sb_secret_abc123");
+    expect(seen[0].Authorization).toBeUndefined();
+    expect(seen[1].Authorization).toBe("Bearer eyJhbGciOi.payload.sig");
+  });
+
   it("never sends the service key to the browser or into the email", async () => {
     const d = deps();
     const out = await handleCreateReport(d, "1.1.1.1", { workloads: [line], lead: { email: "ada@example.com" } });

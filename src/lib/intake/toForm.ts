@@ -2,7 +2,6 @@ import { getModel, PROVIDER_LABELS } from "../data/models";
 import { QUALITY_LABELS, TASK_LABELS } from "../labels";
 import type { IntakeResult } from "../schema";
 
-/** A workload row as the analyzer form stores it (display strings, percentages 0-100). */
 export interface FormWorkload {
   id: string;
   label?: string;
@@ -15,11 +14,9 @@ export interface FormWorkload {
   quality: string;
   repeatedPrefix: number;
   batchEligible: number;
-  /** Form field names whose values the AI estimated rather than read from the text. */
   inferred?: string[];
 }
 
-/** Intake JSON key -> form field name(s). The model id drives both the provider and model dropdowns. */
 const FIELD_MAP: Record<string, string[]> = {
   modelId: ["provider", "model"],
   requestsPerMonth: ["requests"],

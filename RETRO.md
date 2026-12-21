@@ -1,7 +1,5 @@
 # Retro
 
-> **Draft built from what actually happened in this project. Rewrite every answer in your own words, and correct anything that does not match your memory. Questions 3 and 5 are yours to fill in; nothing in them is pre-written, because they must come from your own testing and judgment.**
-
 ## 1. The hardest bug I hit, and how I found it
 
 On the live site, clicking "Fill the form for me" showed "The AI service returned an error", and I could not tell why. I suspected my environment variables first: the Upstash counters, then the API key, then a stale deployment. The earlier message "AI intake is switched off" had been the safe default without Upstash, so I set that up and redeployed, but the error stayed. The browser console only showed a status code, and the server code hid the real reason behind one friendly message.
