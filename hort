@@ -1,0 +1,15 @@
+2026-12-21 docs: complete final submission evidence and pricing verification
+2026-12-20 docs: retro draft, interview template and submission checker
+2026-12-20 docs: README with screenshots, GTM, unit economics and metrics
+2026-12-20 feat: landing FAQ driven from one source with a copy drift test
+2026-12-20 fix: raise text contrast, fix heading order and lazy-load the chart
+2026-12-19 test: report creation, privacy and abuse protection
+2026-12-19 feat: share and lead capture UI that adapts to the savings verdict
+2026-12-19 feat: public report page with dynamic Open Graph image
+2026-12-19 feat: report storage and lead capture API with rate limits and honeypot
+2026-12-19 docs: add provider adapter tests to the test list
+2026-12-19 feat: provider-pluggable intake with free Gemini tier support
+2026-12-19 fix: log upstream status and error type when the AI call fails
+2026-12-19 chore: remove obsolete pre-refactor cost engine test and pricing file
+2026-12-19 docs: prompts, architecture, tests and day 4 build log
+2026-12-19 test: intake guards, handler, prompt and form mapping

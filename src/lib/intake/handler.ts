@@ -19,6 +19,7 @@ export interface IntakeEnv {
   production: boolean;
   durableStore: boolean;
   timeoutMs: number;
+  fallbackModels?: string[];
 }
 
 export interface IntakeDeps {
@@ -26,6 +27,7 @@ export interface IntakeDeps {
   fetchFn: typeof fetch;
   env: IntakeEnv;
   nowMs: number;
+  /** Server-side diagnostics only. Never receives the API key or the visitor's text. */
   logError?: (info: { stage: string; status?: number; type?: string; message?: string }) => void;
 }
 
@@ -61,6 +63,7 @@ export async function handleIntake(deps: IntakeDeps, ip: string, input: unknown)
     return fail(413, "too_long", `Keep the description under ${MAX_DESCRIPTION_CHARS} characters. ${MANUAL}`);
   }
 
+  // Fail closed: without a durable counter the daily cap cannot be enforced across serverless instances.
   if (!env.apiKey || (env.production && !env.durableStore)) {
     return fail(503, "ai_disabled", `AI intake is switched off right now. ${MANUAL}`);
   }
@@ -85,19 +88,26 @@ export async function handleIntake(deps: IntakeDeps, ip: string, input: unknown)
 
     return await callModel(deps, system, description);
   } catch {
+    // Any store failure must not open the gate: treat it as unavailable.
     return fail(503, "ai_disabled", `AI intake is unavailable right now. ${MANUAL}`);
   }
 }
 
-async function callModel(deps: IntakeDeps, system: string, description: string): Promise<IntakeOutcome> {
+const RETRYABLE = new Set([429, 500, 502, 503, 504]);
+const TOTAL_BUDGET_MS = 25_000;
+
+type Attempt =
+  | { kind: "text"; text: string }
+  | { kind: "retry"; outcome: IntakeOutcome }
+  | { kind: "stop"; outcome: IntakeOutcome };
+
+async function attemptModel(deps: IntakeDeps, model: string, system: string, description: string, timeoutMs: number): Promise<Attempt> {
   const { env } = deps;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), env.timeoutMs);
-
-  let text: string;
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const request = buildRequest(
-      { provider: env.provider, apiKey: env.apiKey ?? "", model: env.model },
+      { provider: env.provider, apiKey: env.apiKey ?? "", model },
       system,
       buildUserMessage(description),
     );
@@ -112,20 +122,46 @@ async function callModel(deps: IntakeDeps, system: string, description: string):
       try {
         detail = extractError(env.provider, await res.json());
       } catch {
+        // Body was not JSON; the status code alone is still useful.
       }
-      deps.logError?.({ stage: `${env.provider}_response`, status: res.status, ...detail });
-      return fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
+      deps.logError?.({ stage: `${env.provider}_response`, status: res.status, model, ...detail } as Parameters<NonNullable<IntakeDeps["logError"]>>[0]);
+      const outcome = fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
+      return RETRYABLE.has(res.status) ? { kind: "retry", outcome } : { kind: "stop", outcome };
     }
-    text = extractText(env.provider, await res.json());
+    return { kind: "text", text: extractText(env.provider, await res.json()) };
   } catch (error) {
     const aborted = error instanceof Error && error.name === "AbortError";
     deps.logError?.({ stage: aborted ? "timeout" : "network", message: error instanceof Error ? error.name : "unknown" });
-    return aborted
+    const outcome = aborted
       ? fail(504, "timeout", `The AI took too long to answer. ${MANUAL}`)
       : fail(502, "upstream_error", `We could not reach the AI service. ${MANUAL}`);
+    return { kind: "retry", outcome };
   } finally {
     clearTimeout(timer);
   }
+}
+
+async function callModel(deps: IntakeDeps, system: string, description: string): Promise<IntakeOutcome> {
+  const { env } = deps;
+  const models = [env.model, ...(env.fallbackModels ?? []).filter((m) => m && m !== env.model)];
+  const started = Date.now();
+
+  let text = "";
+  let last: IntakeOutcome = fail(502, "upstream_error", `The AI service returned an error. ${MANUAL}`);
+  let got = false;
+  for (const model of models) {
+    const remaining = TOTAL_BUDGET_MS - (Date.now() - started);
+    if (remaining <= 0) break;
+    const result = await attemptModel(deps, model, system, description, Math.min(env.timeoutMs, remaining));
+    if (result.kind === "text") {
+      text = result.text;
+      got = true;
+      break;
+    }
+    last = result.outcome;
+    if (result.kind === "stop") return last;
+  }
+  if (!got) return last;
 
   const parsed = parseIntakeResponse(text);
   if (parsed.ok) return { status: 200, body: { ok: true, lines: parsed.data.lines } };

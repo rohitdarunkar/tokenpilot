@@ -71,4 +71,39 @@ describe("provider adapters", () => {
     const out = await handleIntake({ store: new MemoryStore(() => NOW), fetchFn, env: gemini, nowMs: NOW }, "1.1.1.1", "40k chats a month");
     expect(out.body).toMatchObject({ ok: false, reason: "empty" });
   });
+
+  it("retries on a backup model when the first returns 503 high demand", async () => {
+    const seen: string[] = [];
+    const fetchFn = (async (url: string) => {
+      seen.push(url);
+      if (seen.length === 1) {
+        return new Response(JSON.stringify({ error: { status: "UNAVAILABLE", message: "high demand" } }), { status: 503 });
+      }
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: JSON.stringify({ lines: [line] }) }] } }] }));
+    }) as unknown as typeof fetch;
+    const out = await handleIntake(
+      { store: new MemoryStore(() => NOW), fetchFn, env: { ...gemini, fallbackModels: ["gemini-3.6-flash"] }, nowMs: NOW },
+      "2.2.2.2",
+      "40k chats a month",
+    );
+    expect(out.status).toBe(200);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]).toContain("gemini-3.8-flash");
+    expect(seen[1]).toContain("gemini-3.6-flash");
+  });
+
+  it("does not retry on a non-retryable error such as a bad key (400)", async () => {
+    let calls = 0;
+    const fetchFn = (async () => {
+      calls++;
+      return new Response(JSON.stringify({ error: { status: "INVALID_ARGUMENT", message: "bad key" } }), { status: 400 });
+    }) as unknown as typeof fetch;
+    const out = await handleIntake(
+      { store: new MemoryStore(() => NOW), fetchFn, env: { ...gemini, fallbackModels: ["gemini-3.6-flash"] }, nowMs: NOW },
+      "3.3.3.3",
+      "40k chats a month",
+    );
+    expect(out.status).toBe(502);
+    expect(calls).toBe(1);
+  });
 });
